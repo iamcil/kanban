@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  CheckSquare,
   Download,
   Moon,
   MoreHorizontal,
@@ -22,9 +23,11 @@ interface TopBarProps {
   onNewNote: () => void;
   onExportBoard: () => void;
   onImportBoard: (jsonText: string) => boolean;
+  onClearCompleted: () => void;
   onResetBoard: () => void;
   totalNotes: number;
   totalColumns: number;
+  completedCount: number;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -38,9 +41,11 @@ export function TopBar({
   onNewNote,
   onExportBoard,
   onImportBoard,
+  onClearCompleted,
   onResetBoard,
   totalNotes,
   totalColumns,
+  completedCount,
   searchInputRef,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -181,6 +186,19 @@ export function TopBar({
 
             {menuOpen && (
               <div className="absolute right-0 mt-2 w-48 rounded-lg border border-neutral-200 bg-white p-1.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearCompleted();
+                    setMenuOpen(false);
+                  }}
+                  disabled={completedCount === 0}
+                  className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+                >
+                  <CheckSquare className="h-4 w-4 shrink-0" />
+                  <span className="whitespace-nowrap">Clear ticked</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {

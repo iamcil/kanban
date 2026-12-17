@@ -4,7 +4,6 @@ export interface NoteCard {
   title: string;
   body: string;
   expiryDate?: string;
-  pinned?: boolean;
   completed?: boolean;
 }
 

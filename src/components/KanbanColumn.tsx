@@ -20,6 +20,7 @@ interface KanbanColumnProps {
   isSearchActive: boolean;
   onOpenNote: (note: NoteCard) => void;
   onUpdateNote: (id: string, patch: Partial<Omit<NoteCard, 'id'>>) => void;
+  onDeleteNote: (id: string) => void;
   onQuickAddNote: (columnId: string, title: string, body: string) => void;
   onRenameColumn: (columnId: string, title: string) => void;
   onDeleteColumn: (columnId: string) => void;
@@ -39,6 +40,7 @@ export function KanbanColumn({
   isSearchActive,
   onOpenNote,
   onUpdateNote,
+  onDeleteNote,
   onQuickAddNote,
   onRenameColumn,
   onDeleteColumn,
@@ -374,6 +376,7 @@ export function KanbanColumn({
               isDragDisabled={isSearchActive}
               onOpen={onOpenNote}
               onUpdateNote={onUpdateNote}
+              onDeleteNote={onDeleteNote}
               onDragStart={onDragStartNote}
               onDragEnd={onDragEndNote}
               onDragOverCard={(e) => {

@@ -67,7 +67,6 @@ function loadInitialBoard(): BoardState {
           title: n.title,
           body: typeof n.body === 'string' ? n.body : '',
           expiryDate: sanitizeDateString(n.expiryDate),
-          pinned: Boolean(n.pinned),
           completed: Boolean(n.completed),
         }));
 
@@ -166,7 +165,6 @@ export function useKanbanStore() {
           title: cleanTitle || 'Untitled note',
           body: body.trimEnd(),
           expiryDate: sanitizeDateString(expiryDate),
-          pinned: false,
           completed,
         };
 
@@ -212,25 +210,11 @@ export function useKanbanStore() {
     }));
   }, []);
 
-  const duplicateNote = useCallback((id: string): string => {
-    const newId = createId();
-    setBoard((prev) => {
-      const idx = prev.notes.findIndex((n) => n.id === id);
-      if (idx === -1) return prev;
-      const source = prev.notes[idx];
-      const copy: NoteCard = {
-        ...source,
-        id: newId,
-        title: `${source.title} (Copy)`,
-      };
-      const nextNotes = [...prev.notes];
-      nextNotes.splice(idx + 1, 0, copy);
-      return {
-        ...prev,
-        notes: orderNotesWithExpiredLast(prev.columns, nextNotes),
-      };
-    });
-    return newId;
+  const clearCompletedNotes = useCallback(() => {
+    setBoard((prev) => ({
+      ...prev,
+      notes: prev.notes.filter((note) => !note.completed),
+    }));
   }, []);
 
   const moveNote = useCallback(
@@ -360,7 +344,6 @@ export function useKanbanStore() {
           title: n.title,
           body: typeof n.body === 'string' ? n.body : '',
           expiryDate: sanitizeDateString(n.expiryDate),
-          pinned: Boolean(n.pinned),
           completed: Boolean(n.completed),
         }));
 
@@ -381,7 +364,7 @@ export function useKanbanStore() {
     addNote,
     updateNote,
     deleteNote,
-    duplicateNote,
+    clearCompletedNotes,
     moveNote,
     addColumn,
     renameColumn,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Check, Copy, Pin, Trash2, X } from 'lucide-react';
+import { Calendar, Check, Trash2, X } from 'lucide-react';
 import { KanbanColumn, NoteCard } from '../types/kanban';
 
 interface NoteEditorModalProps {
@@ -17,7 +17,6 @@ interface NoteEditorModalProps {
   ) => void;
   onUpdate: (id: string, patch: Partial<Omit<NoteCard, 'id'>>) => void;
   onDelete: (id: string) => void;
-  onDuplicate: (id: string) => void;
 }
 
 export function NoteEditorModal({
@@ -29,15 +28,12 @@ export function NoteEditorModal({
   onCreate,
   onUpdate,
   onDelete,
-  onDuplicate,
 }: NoteEditorModalProps) {
   const [title, setTitle] = useState(note?.title ?? '');
   const [body, setBody] = useState(note?.body ?? '');
   const [expiryDate, setExpiryDate] = useState(note?.expiryDate ?? '');
   const [columnId, setColumnId] = useState(note?.columnId ?? defaultColumnId);
-  const [pinned, setPinned] = useState(Boolean(note?.pinned));
   const [completed, setCompleted] = useState(Boolean(note?.completed));
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
 
@@ -54,7 +50,6 @@ export function NoteEditorModal({
             body: body.trimEnd(),
             expiryDate: expiryDate || '',
             columnId,
-            pinned,
             completed,
           });
         }
@@ -77,7 +72,6 @@ export function NoteEditorModal({
     body,
     expiryDate,
     columnId,
-    pinned,
     completed,
     onClose,
     onCreate,
@@ -95,7 +89,6 @@ export function NoteEditorModal({
         body: body.trimEnd(),
         expiryDate: expiryDate || '',
         columnId,
-        pinned,
         completed,
       });
     }
@@ -114,10 +107,10 @@ export function NoteEditorModal({
       aria-modal="true"
       aria-label={isNew ? 'Create note' : 'Edit note'}
     >
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-        {/* Top Modal Controls */}
+      <div className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        {/* Simplified Modal Header */}
         <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             {columns.length > 0 && (
               <>
                 <label htmlFor="note-column-select" className="sr-only">
@@ -133,7 +126,7 @@ export function NoteEditorModal({
                       onUpdate(note.id, { columnId: nextCol });
                     }
                   }}
-                  className="h-8 max-w-[160px] truncate rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-medium text-neutral-800 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:focus:border-neutral-600"
+                  className="h-8 max-w-[150px] truncate rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-medium text-neutral-800 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:focus:border-neutral-600"
                 >
                   {columns.map((col) => (
                     <option key={col.id} value={col.id}>
@@ -184,63 +177,20 @@ export function NoteEditorModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {!isNew && note && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextPinned = !pinned;
-                    setPinned(nextPinned);
-                    onUpdate(note.id, { pinned: nextPinned });
-                  }}
-                  aria-label={pinned ? 'Unpin note' : 'Pin note'}
-                  title={pinned ? 'Unpin' : 'Pin'}
-                  className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-                    pinned
-                      ? 'bg-neutral-950 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-950'
-                      : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
-                  }`}
-                >
-                  <Pin className="h-3.5 w-3.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDuplicate(note.id);
-                    onClose();
-                  }}
-                  aria-label="Duplicate note"
-                  title="Duplicate"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                </button>
-
-                {!confirmDelete ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(true)}
-                    aria-label="Delete note"
-                    title="Delete"
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onDelete(note.id);
-                      onClose();
-                    }}
-                    className="inline-flex h-8 items-center gap-1 rounded-md bg-neutral-950 px-2.5 text-xs font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200 whitespace-nowrap"
-                  >
-                    <span>Confirm delete</span>
-                  </button>
-                )}
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(note.id);
+                  onClose();
+                }}
+                aria-label="Delete note"
+                title="Delete"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
             )}
 
             <button
@@ -310,14 +260,14 @@ export function NoteEditorModal({
             }}
             placeholder="Start writing..."
             aria-label="Note content"
-            rows={12}
-            className="mt-4 min-h-[260px] w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-neutral-800 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-200 dark:placeholder:text-neutral-600"
+            rows={11}
+            className="mt-4 min-h-[240px] w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed text-neutral-800 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-200 dark:placeholder:text-neutral-600"
           />
         </div>
 
-        {/* Minimal Modal Footer */}
-        <div className="flex items-center justify-end gap-2 border-t border-neutral-200 px-6 py-3 dark:border-neutral-800">
-          {isNew && (
+        {/* Footer only when creating a new note */}
+        {isNew && (
+          <div className="flex items-center justify-end gap-2 border-t border-neutral-200 px-6 py-3 dark:border-neutral-800">
             <button
               type="button"
               onClick={onClose}
@@ -325,15 +275,15 @@ export function NoteEditorModal({
             >
               Cancel
             </button>
-          )}
-          <button
-            type="button"
-            onClick={handleSaveAndClose}
-            className="inline-flex h-9 items-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-neutral-50 transition-colors hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200 whitespace-nowrap"
-          >
-            {isNew ? 'Save' : 'Done'}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={handleSaveAndClose}
+              className="inline-flex h-9 items-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-neutral-50 transition-colors hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200 whitespace-nowrap"
+            >
+              Save
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ export default function App() {
     addNote,
     updateNote,
     deleteNote,
-    duplicateNote,
+    clearCompletedNotes,
     moveNote,
     addColumn,
     renameColumn,
@@ -106,6 +106,11 @@ export default function App() {
     return count;
   }, [filteredNotesByColumn]);
 
+  const completedCount = useMemo(
+    () => board.notes.filter((n) => n.completed).length,
+    [board.notes]
+  );
+
   const activeEditingNote = useMemo(
     () => board.notes.find((n) => n.id === editingNoteId) ?? null,
     [board.notes, editingNoteId]
@@ -169,9 +174,11 @@ export default function App() {
         onNewNote={() => setIsCreatingNote(true)}
         onExportBoard={handleExportBoard}
         onImportBoard={importBoard}
+        onClearCompleted={clearCompletedNotes}
         onResetBoard={resetBoard}
         totalNotes={board.notes.length}
         totalColumns={board.columns.length}
+        completedCount={completedCount}
         searchInputRef={searchInputRef}
       />
 
@@ -258,6 +265,7 @@ export default function App() {
                 isSearchActive={isSearchActive}
                 onOpenNote={(note) => setEditingNoteId(note.id)}
                 onUpdateNote={updateNote}
+                onDeleteNote={deleteNote}
                 onQuickAddNote={(colId, title, body) => addNote(colId, title, body)}
                 onRenameColumn={renameColumn}
                 onDeleteColumn={deleteColumn}
@@ -342,7 +350,6 @@ export default function App() {
           }
           onUpdate={updateNote}
           onDelete={deleteNote}
-          onDuplicate={duplicateNote}
         />
       )}
     </div>
