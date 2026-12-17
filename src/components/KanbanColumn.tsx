@@ -261,40 +261,36 @@ export function KanbanColumn({
                   <span className="whitespace-nowrap">Clear notes</span>
                 </button>
 
-                {totalColumns > 1 && (
-                  <>
-                    <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
-                    {!confirmDelete ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (notes.length === 0) {
-                            onDeleteColumn(column.id);
-                            setMenuOpen(false);
-                          } else {
-                            setConfirmDelete(true);
-                          }
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                        <span className="whitespace-nowrap">Delete</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onDeleteColumn(column.id);
-                          setMenuOpen(false);
-                          setConfirmDelete(false);
-                        }}
-                        className="flex w-full items-center justify-between rounded-md bg-neutral-950 px-3 py-2 text-left text-sm font-medium text-neutral-50 transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200"
-                      >
-                        <span className="whitespace-nowrap">Confirm delete</span>
-                        <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                      </button>
-                    )}
-                  </>
+                <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
+                {!confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (notes.length === 0) {
+                        onDeleteColumn(column.id);
+                        setMenuOpen(false);
+                      } else {
+                        setConfirmDelete(true);
+                      }
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Delete</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDeleteColumn(column.id);
+                      setMenuOpen(false);
+                      setConfirmDelete(false);
+                    }}
+                    className="flex w-full items-center justify-between rounded-md bg-neutral-950 px-3 py-2 text-left text-sm font-medium text-neutral-50 transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200"
+                  >
+                    <span className="whitespace-nowrap">Confirm delete</span>
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                  </button>
                 )}
               </div>
             )}

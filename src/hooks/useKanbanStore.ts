@@ -14,11 +14,7 @@ const createId = (): string => {
 };
 
 const DEFAULT_BOARD: BoardState = {
-  columns: [
-    { id: 'col-notes', title: 'Notes' },
-    { id: 'col-active', title: 'In Progress' },
-    { id: 'col-done', title: 'Done' },
-  ],
+  columns: [],
   notes: [],
 };
 
@@ -50,16 +46,10 @@ function loadInitialBoard(): BoardState {
       localStorage.getItem(LEGACY_BOARD_STORAGE_KEY);
     if (!raw) return DEFAULT_BOARD;
     const parsed = JSON.parse(raw) as Partial<BoardState>;
-    if (
-      Array.isArray(parsed.columns) &&
-      parsed.columns.length > 0 &&
-      Array.isArray(parsed.notes)
-    ) {
+    if (Array.isArray(parsed.columns) && Array.isArray(parsed.notes)) {
       const validCols: KanbanColumn[] = parsed.columns
         .filter((c) => c && typeof c.id === 'string' && typeof c.title === 'string')
         .map((c) => ({ id: c.id, title: c.title.trim() || 'Untitled' }));
-
-      if (validCols.length === 0) return DEFAULT_BOARD;
 
       const colIds = new Set(validCols.map((c) => c.id));
       const validNotes: NoteCard[] = parsed.notes
@@ -78,6 +68,7 @@ function loadInitialBoard(): BoardState {
           body: typeof n.body === 'string' ? n.body : '',
           expiryDate: sanitizeDateString(n.expiryDate),
           pinned: Boolean(n.pinned),
+          completed: Boolean(n.completed),
         }));
 
       return {
@@ -141,24 +132,49 @@ export function useKanbanStore() {
   }, []);
 
   const addNote = useCallback(
-    (columnId: string, title: string, body = '', expiryDate?: string): string => {
+    (
+      columnId: string,
+      title: string,
+      body = '',
+      expiryDate?: string,
+      completed = false
+    ): string => {
       const id = createId();
       const cleanTitle = title.trim();
       if (!cleanTitle && !body.trim()) return '';
 
-      const newNote: NoteCard = {
-        id,
-        columnId,
-        title: cleanTitle || 'Untitled note',
-        body: body.trimEnd(),
-        expiryDate: sanitizeDateString(expiryDate),
-        pinned: false,
-      };
+      setBoard((prev) => {
+        let targetCols = prev.columns;
+        let resolvedColumnId = columnId;
 
-      setBoard((prev) => ({
-        ...prev,
-        notes: orderNotesWithExpiredLast(prev.columns, [newNote, ...prev.notes]),
-      }));
+        if (targetCols.length === 0 || !targetCols.some((c) => c.id === columnId)) {
+          if (targetCols.length === 0) {
+            const defaultCol: KanbanColumn = {
+              id: `col-${createId()}`,
+              title: 'Notes',
+            };
+            targetCols = [defaultCol];
+            resolvedColumnId = defaultCol.id;
+          } else {
+            resolvedColumnId = targetCols[0].id;
+          }
+        }
+
+        const newNote: NoteCard = {
+          id,
+          columnId: resolvedColumnId,
+          title: cleanTitle || 'Untitled note',
+          body: body.trimEnd(),
+          expiryDate: sanitizeDateString(expiryDate),
+          pinned: false,
+          completed,
+        };
+
+        return {
+          columns: targetCols,
+          notes: orderNotesWithExpiredLast(targetCols, [newNote, ...prev.notes]),
+        };
+      });
 
       return id;
     },
@@ -282,18 +298,10 @@ export function useKanbanStore() {
   }, []);
 
   const deleteColumn = useCallback((columnId: string) => {
-    setBoard((prev) => {
-      if (prev.columns.length <= 1) {
-        return {
-          ...prev,
-          notes: prev.notes.filter((n) => n.columnId !== columnId),
-        };
-      }
-      return {
-        columns: prev.columns.filter((c) => c.id !== columnId),
-        notes: prev.notes.filter((n) => n.columnId !== columnId),
-      };
-    });
+    setBoard((prev) => ({
+      columns: prev.columns.filter((c) => c.id !== columnId),
+      notes: prev.notes.filter((n) => n.columnId !== columnId),
+    }));
   }, []);
 
   const moveColumn = useCallback(
@@ -321,7 +329,7 @@ export function useKanbanStore() {
 
   const resetBoard = useCallback(() => {
     setBoard({
-      columns: DEFAULT_BOARD.columns.map((c) => ({ ...c })),
+      columns: [],
       notes: [],
     });
   }, []);
@@ -329,18 +337,13 @@ export function useKanbanStore() {
   const importBoard = useCallback((rawJson: string): boolean => {
     try {
       const parsed = JSON.parse(rawJson) as Partial<BoardState>;
-      if (
-        !Array.isArray(parsed.columns) ||
-        parsed.columns.length === 0 ||
-        !Array.isArray(parsed.notes)
-      ) {
+      if (!Array.isArray(parsed.columns) || !Array.isArray(parsed.notes)) {
         return false;
       }
       const cols: KanbanColumn[] = parsed.columns
         .filter((c) => c && typeof c.id === 'string' && typeof c.title === 'string')
         .map((c) => ({ id: c.id, title: c.title.trim() || 'Untitled' }));
 
-      if (cols.length === 0) return false;
       const colSet = new Set(cols.map((c) => c.id));
       const notes: NoteCard[] = parsed.notes
         .filter(
@@ -358,6 +361,7 @@ export function useKanbanStore() {
           body: typeof n.body === 'string' ? n.body : '',
           expiryDate: sanitizeDateString(n.expiryDate),
           pinned: Boolean(n.pinned),
+          completed: Boolean(n.completed),
         }));
 
       setBoard({

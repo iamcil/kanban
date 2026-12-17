@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Pin, X } from 'lucide-react';
+import { Calendar, Check, Pin, X } from 'lucide-react';
 import { NoteCard } from '../types/kanban';
 import { formatExpiryLabel, isNoteExpired } from '../utils/dates';
 
@@ -48,6 +48,7 @@ export function NoteCardItem({
   }, [editingExpiry]);
 
   const expired = isNoteExpired(note);
+  const completed = Boolean(note.completed);
   const expiryInfo = note.expiryDate ? formatExpiryLabel(note.expiryDate) : null;
 
   return (
@@ -66,7 +67,9 @@ export function NoteCardItem({
           onOpen(note);
         }
       }}
-      aria-label={`Open note ${note.title}${expired ? ' (expired)' : ''}`}
+      aria-label={`Open note ${note.title}${completed ? ' (completed)' : ''}${
+        expired ? ' (expired)' : ''
+      }`}
       className={`group relative cursor-pointer select-none rounded-lg border p-3.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100 ${
         expired
           ? 'border-neutral-200/70 bg-neutral-100/75 hover:border-neutral-300 dark:border-neutral-800/60 dark:bg-neutral-900/40 dark:hover:border-neutral-700'
@@ -74,15 +77,40 @@ export function NoteCardItem({
       } ${isDragging ? 'opacity-40 scale-[0.98]' : 'opacity-100'}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3
-          className={`min-w-0 flex-1 text-[15px] font-medium leading-snug line-clamp-2 ${
-            expired
-              ? 'text-neutral-400 dark:text-neutral-500'
-              : 'text-neutral-950 dark:text-neutral-50'
-          }`}
-        >
-          {note.title}
-        </h3>
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onUpdateNote(note.id, { completed: !completed });
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label={completed ? 'Mark note incomplete' : 'Mark note complete'}
+            aria-pressed={completed}
+            title={completed ? 'Completed' : 'Mark complete'}
+            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100 ${
+              completed
+                ? 'border-neutral-900 bg-neutral-900 text-neutral-50 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                : expired
+                ? 'border-neutral-300 bg-transparent hover:border-neutral-500 dark:border-neutral-700 dark:hover:border-neutral-500'
+                : 'border-neutral-300 bg-transparent hover:border-neutral-700 dark:border-neutral-700 dark:hover:border-neutral-300'
+            }`}
+          >
+            {completed && <Check className="h-3 w-3 stroke-[2.5]" />}
+          </button>
+
+          <h3
+            className={`min-w-0 flex-1 text-[15px] font-medium leading-snug line-clamp-2 ${
+              completed
+                ? 'line-through text-neutral-400 dark:text-neutral-500'
+                : expired
+                ? 'text-neutral-400 dark:text-neutral-500'
+                : 'text-neutral-950 dark:text-neutral-50'
+            }`}
+          >
+            {note.title}
+          </h3>
+        </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Hover-only expiry date control */}
@@ -150,7 +178,7 @@ export function NoteCardItem({
           {note.pinned && (
             <Pin
               className={`h-3.5 w-3.5 shrink-0 ${
-                expired
+                expired || completed
                   ? 'text-neutral-400 dark:text-neutral-600'
                   : 'text-neutral-500 dark:text-neutral-400'
               }`}
@@ -162,8 +190,8 @@ export function NoteCardItem({
 
       {note.body.trim() && (
         <p
-          className={`mt-1.5 whitespace-pre-line text-sm leading-relaxed line-clamp-3 ${
-            expired
+          className={`mt-1.5 pl-6.5 whitespace-pre-line text-sm leading-relaxed line-clamp-3 ${
+            expired || completed
               ? 'text-neutral-400 dark:text-neutral-600'
               : 'text-neutral-600 dark:text-neutral-400'
           }`}

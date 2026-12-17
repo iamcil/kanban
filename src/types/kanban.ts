@@ -5,6 +5,7 @@ export interface NoteCard {
   body: string;
   expiryDate?: string;
   pinned?: boolean;
+  completed?: boolean;
 }
 
 export interface KanbanColumn {

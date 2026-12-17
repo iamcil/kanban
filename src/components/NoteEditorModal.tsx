@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Copy, Pin, Trash2, X } from 'lucide-react';
+import { Calendar, Check, Copy, Pin, Trash2, X } from 'lucide-react';
 import { KanbanColumn, NoteCard } from '../types/kanban';
 
 interface NoteEditorModalProps {
@@ -8,7 +8,13 @@ interface NoteEditorModalProps {
   columns: KanbanColumn[];
   defaultColumnId: string;
   onClose: () => void;
-  onCreate: (columnId: string, title: string, body: string, expiryDate?: string) => void;
+  onCreate: (
+    columnId: string,
+    title: string,
+    body: string,
+    expiryDate?: string,
+    completed?: boolean
+  ) => void;
   onUpdate: (id: string, patch: Partial<Omit<NoteCard, 'id'>>) => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
@@ -30,6 +36,7 @@ export function NoteEditorModal({
   const [expiryDate, setExpiryDate] = useState(note?.expiryDate ?? '');
   const [columnId, setColumnId] = useState(note?.columnId ?? defaultColumnId);
   const [pinned, setPinned] = useState(Boolean(note?.pinned));
+  const [completed, setCompleted] = useState(Boolean(note?.completed));
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -48,6 +55,7 @@ export function NoteEditorModal({
             expiryDate: expiryDate || '',
             columnId,
             pinned,
+            completed,
           });
         }
         onClose();
@@ -55,19 +63,31 @@ export function NoteEditorModal({
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isNew) {
         e.preventDefault();
         if (title.trim() || body.trim()) {
-          onCreate(columnId, title, body, expiryDate);
+          onCreate(columnId, title, body, expiryDate, completed);
         }
         onClose();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isNew, note, title, body, expiryDate, columnId, pinned, onClose, onCreate, onUpdate]);
+  }, [
+    isNew,
+    note,
+    title,
+    body,
+    expiryDate,
+    columnId,
+    pinned,
+    completed,
+    onClose,
+    onCreate,
+    onUpdate,
+  ]);
 
   const handleSaveAndClose = () => {
     if (isNew) {
       if (title.trim() || body.trim()) {
-        onCreate(columnId, title, body, expiryDate);
+        onCreate(columnId, title, body, expiryDate, completed);
       }
     } else if (note) {
       onUpdate(note.id, {
@@ -76,6 +96,7 @@ export function NoteEditorModal({
         expiryDate: expiryDate || '',
         columnId,
         pinned,
+        completed,
       });
     }
     onClose();
@@ -97,27 +118,31 @@ export function NoteEditorModal({
         {/* Top Modal Controls */}
         <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
           <div className="flex items-center gap-3 min-w-0">
-            <label htmlFor="note-column-select" className="sr-only">
-              Column
-            </label>
-            <select
-              id="note-column-select"
-              value={columnId}
-              onChange={(e) => {
-                const nextCol = e.target.value;
-                setColumnId(nextCol);
-                if (!isNew && note) {
-                  onUpdate(note.id, { columnId: nextCol });
-                }
-              }}
-              className="h-8 max-w-[160px] truncate rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-medium text-neutral-800 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:focus:border-neutral-600"
-            >
-              {columns.map((col) => (
-                <option key={col.id} value={col.id}>
-                  {col.title}
-                </option>
-              ))}
-            </select>
+            {columns.length > 0 && (
+              <>
+                <label htmlFor="note-column-select" className="sr-only">
+                  Column
+                </label>
+                <select
+                  id="note-column-select"
+                  value={columnId}
+                  onChange={(e) => {
+                    const nextCol = e.target.value;
+                    setColumnId(nextCol);
+                    if (!isNew && note) {
+                      onUpdate(note.id, { columnId: nextCol });
+                    }
+                  }}
+                  className="h-8 max-w-[160px] truncate rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-medium text-neutral-800 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:focus:border-neutral-600"
+                >
+                  {columns.map((col) => (
+                    <option key={col.id} value={col.id}>
+                      {col.title}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <div className="flex items-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-2 h-8 dark:border-neutral-800 dark:bg-neutral-950">
               <Calendar
@@ -231,21 +256,48 @@ export function NoteEditorModal({
 
         {/* Editor Body */}
         <div className="flex flex-1 flex-col overflow-y-auto px-6 py-5">
-          <input
-            ref={titleInputRef}
-            type="text"
-            value={title}
-            onChange={(e) => {
-              const val = e.target.value;
-              setTitle(val);
-              if (!isNew && note) {
-                onUpdate(note.id, { title: val.trim() || 'Untitled note' });
-              }
-            }}
-            placeholder="Title"
-            aria-label="Note title"
-            className="w-full bg-transparent text-xl font-semibold tracking-tight text-neutral-950 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-600"
-          />
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const nextCompleted = !completed;
+                setCompleted(nextCompleted);
+                if (!isNew && note) {
+                  onUpdate(note.id, { completed: nextCompleted });
+                }
+              }}
+              aria-label={completed ? 'Mark note incomplete' : 'Mark note complete'}
+              aria-pressed={completed}
+              title={completed ? 'Completed' : 'Mark complete'}
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100 ${
+                completed
+                  ? 'border-neutral-900 bg-neutral-900 text-neutral-50 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                  : 'border-neutral-300 bg-transparent hover:border-neutral-700 dark:border-neutral-700 dark:hover:border-neutral-300'
+              }`}
+            >
+              {completed && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+            </button>
+
+            <input
+              ref={titleInputRef}
+              type="text"
+              value={title}
+              onChange={(e) => {
+                const val = e.target.value;
+                setTitle(val);
+                if (!isNew && note) {
+                  onUpdate(note.id, { title: val.trim() || 'Untitled note' });
+                }
+              }}
+              placeholder="Title"
+              aria-label="Note title"
+              className={`w-full bg-transparent text-xl font-semibold tracking-tight placeholder:text-neutral-400 focus:outline-none dark:placeholder:text-neutral-600 ${
+                completed
+                  ? 'line-through text-neutral-400 dark:text-neutral-500'
+                  : 'text-neutral-950 dark:text-neutral-50'
+              }`}
+            />
+          </div>
 
           <textarea
             value={body}

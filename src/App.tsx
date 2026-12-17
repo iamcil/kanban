@@ -171,6 +171,7 @@ export default function App() {
         onImportBoard={importBoard}
         onResetBoard={resetBoard}
         totalNotes={board.notes.length}
+        totalColumns={board.columns.length}
         searchInputRef={searchInputRef}
       />
 
@@ -190,6 +191,59 @@ export default function App() {
             >
               Clear
             </button>
+          </div>
+        ) : board.columns.length === 0 ? (
+          <div className="flex flex-1 items-center justify-center py-20">
+            {isAddingColumn ? (
+              <form
+                onSubmit={handleAddColumnSubmit}
+                className="w-[260px] rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900"
+              >
+                <input
+                  ref={addColumnInputRef}
+                  type="text"
+                  value={newColumnTitle}
+                  onChange={(e) => setNewColumnTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setNewColumnTitle('');
+                      setIsAddingColumn(false);
+                    }
+                  }}
+                  placeholder="Column title..."
+                  aria-label="New column title"
+                  className="h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-50 dark:placeholder:text-neutral-500 dark:focus:border-neutral-600"
+                />
+                <div className="mt-2.5 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewColumnTitle('');
+                      setIsAddingColumn(false);
+                    }}
+                    className="inline-flex h-8 items-center rounded-md px-2.5 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex h-8 items-center rounded-md bg-neutral-950 px-3 text-xs font-medium text-neutral-50 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200"
+                  >
+                    Add
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsAddingColumn(true)}
+                aria-label="Add column"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-dashed border-neutral-300 px-4 text-sm font-medium text-neutral-500 transition-colors duration-150 hover:border-neutral-500 hover:text-neutral-950 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-500 dark:hover:text-neutral-50"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>Add column</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="flex flex-1 items-start gap-5 overflow-x-auto pb-6">
@@ -278,13 +332,13 @@ export default function App() {
           note={activeEditingNote}
           isNew={isCreatingNote}
           columns={board.columns}
-          defaultColumnId={board.columns[0]?.id ?? 'col-notes'}
+          defaultColumnId={board.columns[0]?.id ?? ''}
           onClose={() => {
             setIsCreatingNote(false);
             setEditingNoteId(null);
           }}
-          onCreate={(colId, title, body, expiryDate) =>
-            addNote(colId, title, body, expiryDate)
+          onCreate={(colId, title, body, expiryDate, completed) =>
+            addNote(colId, title, body, expiryDate, completed)
           }
           onUpdate={updateNote}
           onDelete={deleteNote}

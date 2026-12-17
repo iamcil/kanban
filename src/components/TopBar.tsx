@@ -24,6 +24,7 @@ interface TopBarProps {
   onImportBoard: (jsonText: string) => boolean;
   onResetBoard: () => void;
   totalNotes: number;
+  totalColumns: number;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
@@ -39,6 +40,7 @@ export function TopBar({
   onImportBoard,
   onResetBoard,
   totalNotes,
+  totalColumns,
   searchInputRef,
 }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -206,7 +208,7 @@ export function TopBar({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    disabled={totalNotes === 0}
+                    disabled={totalNotes === 0 && totalColumns === 0}
                     className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
                   >
                     <RotateCcw className="h-4 w-4 shrink-0" />
