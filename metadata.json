@@ -1,0 +1,6 @@
+{
+  "name": "MonoNote",
+  "description": "A blank minimalist kanban-style note taker with a monochrome colour palette.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
